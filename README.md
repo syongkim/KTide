@@ -40,6 +40,10 @@ authors' terms. Method literature remains with its authors.
 
 ## Cite
 
+## Unreleased (after v1.1.0)
+
+- `ktide.resolvability`: for each constituent, the closest partner, Rayleigh period, span of the valid samples, and the variance inflation of its coefficients from `P`; labels resolved / marginal / unresolved and warns. Works on `fit_ktide` results at any time and on `fit_ktide_shared` states.
+
 Version DOI of `v1.1.0`: [10.5281/zenodo.23051866](https://doi.org/10.5281/zenodo.23051866).
 Version DOI of `v1.0.0`: [10.5281/zenodo.22738041](https://doi.org/10.5281/zenodo.22738041).
 

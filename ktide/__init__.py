@@ -15,6 +15,7 @@ from .constituents import incheon_constituents, ConstituentSet
 from .nodal_corrections import compute_nodal
 from .benchmark import run_benchmark, build_truth, compare_to_truth
 from .grid import fit_ktide_shared
+from .resolve import resolvability, format_table
 
 __all__ = [
     "fit_ktide",
@@ -29,4 +30,6 @@ __all__ = [
     "build_truth",
     "compare_to_truth",
     "fit_ktide_shared",
+    "resolvability",
+    "format_table",
 ]

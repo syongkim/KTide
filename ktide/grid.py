@@ -37,7 +37,8 @@ def fit_ktide_shared(time_dnum, data, const_names, speed_cpd, *, nodal_mode="amp
 
     Returns
     -------
-    dict with amp (nf, n), phase_deg (nf, n), m (2 nf, n), P (2 nf, 2 nf).
+    dict with amp (nf, n), phase_deg (nf, n), m (2 nf, n), P (2 nf, 2 nf), and the
+    pieces for ``ktide.resolve.resolvability`` (gtg_diag, R, P0, t_first_valid, t_last_valid).
     """
     t = np.asarray(time_dnum, dtype=np.float64).ravel()
     y = np.asarray(data, dtype=np.float64)
@@ -66,8 +67,10 @@ def fit_ktide_shared(time_dnum, data, const_names, speed_cpd, *, nodal_mode="amp
     P = P0 * np.eye(ns)
     m = np.zeros((ns, y.shape[1]), dtype=m_dtype)
     g = np.empty(ns)
+    gtg = np.zeros(ns)
     for k in range(len(t)):
         g[0::2], g[1::2] = gc[k], gs[k]
+        gtg += g * g
         pg = P @ g
         K = pg / (g @ pg + R)
         nu = y[k] - g @ m
@@ -75,4 +78,5 @@ def fit_ktide_shared(time_dnum, data, const_names, speed_cpd, *, nodal_mode="amp
         P -= np.outer(K, pg)
     a, b = m[0::2].astype(np.float64), m[1::2].astype(np.float64)
     return {"amp": np.hypot(a, b), "phase_deg": np.mod(np.degrees(np.arctan2(b, a)), 360.0),
-            "m": m, "P": P}
+            "m": m, "P": P, "gtg_diag": gtg, "R": R, "P0": P0,
+            "t_first_valid": float(t[0]), "t_last_valid": float(t[-1]), "names": names, "speed_cpd": f}

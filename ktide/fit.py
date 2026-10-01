@@ -30,6 +30,11 @@ class KTideResult:
     data_length: int = 0            # 내부변수: 자료 있으면 +1 누적 (n_obs와 동일)
     n_kalman_steps: int = 0         # 순차 필터가 지난 시간 스텝 수 (= nt)
     data_fraction: float = 1.0      # data_length / n_kalman_steps
+    gtg_diag: Optional[np.ndarray] = None  # sum of G_k^2 per column over valid samples (resolvability)
+    t_first_valid: float = float("nan")    # MATLAB datenum of the first valid sample
+    t_last_valid: float = float("nan")     # MATLAB datenum of the last valid sample
+    R: float = float("nan")
+    P0: float = float("nan")
 
 
 def _cart_to_amp_phase(m: np.ndarray):
@@ -169,6 +174,8 @@ def fit_ktide(
     time_hist = np.full(n_store, np.nan)
     store_idx = 0
     data_length = 0  # 격자(정점) 자료길이: 있으면 +1, 없으면 +0
+    gtg = np.zeros(2 * nf)          # diag(G^T G) over valid samples
+    t_first = t_last = float("nan")
 
     # ----- 순차 업데이트 -----
     q = float(Q)
@@ -191,6 +198,10 @@ def fit_ktide(
             P = P - np.outer(K, Gk @ P)
             m = m + K * innov
             data_length += 1  # 자료 있음 → +1
+            gtg += Gk * Gk
+            if not np.isfinite(t_first):
+                t_first = float(time_dnum[k])
+            t_last = float(time_dnum[k])
 
         if k == 0 or k == nt - 1 or k % store_stride == 0:
             a, ph = _cart_to_amp_phase(m)
@@ -221,6 +232,11 @@ def fit_ktide(
         data_length=data_length,
         n_kalman_steps=n_kalman_steps,
         data_fraction=float(frac) if np.isfinite(frac) else float("nan"),
+        gtg_diag=gtg,
+        t_first_valid=t_first,
+        t_last_valid=t_last,
+        R=float(R),
+        P0=float(P0),
     )
 
 
