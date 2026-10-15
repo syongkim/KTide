@@ -23,7 +23,8 @@ from .nodal_corrections import compute_nodal
 
 
 def fit_ktide_shared(time_dnum, data, const_names, speed_cpd, *, nodal_mode="amp_phase",
-                     R=1e-3, P0=1e5, m_dtype=np.float64):
+                     R=1e-3, P0=1e5, m_dtype=np.float64,
+                     nodal_method="schureman", lat=30.0):
     """Shared-P recursive least squares over the columns of ``data``.
 
     Parameters
@@ -34,6 +35,7 @@ def fit_ktide_shared(time_dnum, data, const_names, speed_cpd, *, nodal_mode="amp
     nodal_mode : 'amp_phase' | 'phase_only' | 'none'.
     R, P0 : observation-error variance and initial variance (prior ratio P0/R).
     m_dtype : dtype of the coefficient array (float64 or float32).
+    nodal_method, lat : 'schureman' or 'foreman' nodal factors; one representative latitude for the shared P.
 
     Returns
     -------
@@ -56,7 +58,7 @@ def fit_ktide_shared(time_dnum, data, const_names, speed_cpd, *, nodal_mode="amp
     if mode == "none":
         gc, gs = np.cos(raw), np.sin(raw)
     else:
-        fn, un, _ = compute_nodal(names, t)
+        fn, un, _ = compute_nodal(names, t, method=nodal_method, lat=lat)
         th = raw + un
         if mode == "phase_only":
             gc, gs = np.cos(th), np.sin(th)

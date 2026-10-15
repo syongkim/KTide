@@ -26,7 +26,7 @@ original calendar epoch (`epoch_dnum`) together with `(m_init, P_init)`;
 
 | Path | What |
 |------|------|
-| `ktide/` | Sequential recursive least squares, \(Q=0\) (`fit_ktide`, `fit_ktide_uv`) |
+| `ktide/` | Sequential recursive least squares, \(Q=0\) (`fit_ktide`, `fit_ktide_uv`, `fit_ktide_shared`, `resolvability`, `foreman`, `fourier`) |
 | `examples/` | Minimal calls matching Appendix B of the manuscript |
 | `tables/` | Comparison CSVs used for the four-method figures and Table A1; `tables/v1.1.0/` adds the tables of the archive, unstructured-mesh, D1 ensemble, uncertainty, and file-read experiments |
 
@@ -40,9 +40,12 @@ authors' terms. Method literature remains with its authors.
 
 ## Cite
 
-## Unreleased (after v1.1.0)
+## v1.2.0 (to be released)
 
-- `ktide.resolvability`: for each constituent, the closest partner, Rayleigh period, span of the valid samples, and the variance inflation of its coefficients from `P`; labels resolved / marginal / unresolved and warns. Works on `fit_ktide` results at any time and on `fit_ktide_shared` states.
+- `ktide.resolvability`: for each constituent, the closest partner, Rayleigh period, span of the valid samples, and the variance inflation of its coefficients from `P`; labels resolved / marginal / unresolved and warns. Aliased partners at a regular interval and coefficients with no information are labeled unresolved. Works on `fit_ktide` results at any time and on `fit_ktide_shared` states.
+- `ktide.foreman`: the 69 standard constituents of Foreman (1977) (`standard_constituents`) and the satellite factors `fuv` for the 146-constituent table distributed with T_TIDE and UTide (`ktide/data/`, MIT license, see `ktide/data/README`).
+- `fit_ktide` and `fit_ktide_shared`: `nodal_method` (`schureman` or `foreman`) and a representative latitude `lat`.
+- `ktide.fourier`: Fourier bins of a window of known length (experiment FBand) and windowed band cross-spectra for gapped records.
 
 Version DOI of `v1.1.0`: [10.5281/zenodo.23051866](https://doi.org/10.5281/zenodo.23051866).
 Version DOI of `v1.0.0`: [10.5281/zenodo.22738041](https://doi.org/10.5281/zenodo.22738041).

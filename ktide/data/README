@@ -1,0 +1,9 @@
+foreman_constants.npz — constituent table of Foreman (1977) with satellite and shallow-water definitions,
+exported on 2026-10-03 from UTide 0.3.1 (utide/data/ut_constants.npz; Python UTide by Wesley Bowman,
+Eric Firing and others, from the MATLAB UTide of Daniel Codiga, which uses T_TIDE by Rich Pawlowicz).
+UTide is distributed under the MIT license:
+
+  The MIT License (MIT), Copyright (c) 2014 Wesley Bowman — full text in UTIDE_LICENSE.txt.
+
+Arrays: name, freq_cph, doodson, semi, isat, nsat, ishallow, nshallow, df, kmpr,
+sat_iconst, sat_deldood, sat_phcorr, sat_amprat, sat_ilatfac, sh_iconst, sh_iname, sh_coef.

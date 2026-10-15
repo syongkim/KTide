@@ -64,6 +64,8 @@ def fit_ktide(
     epoch_dnum: Optional[float] = None,
     m_init: Optional[np.ndarray] = None,
     P_init: Optional[np.ndarray] = None,
+    nodal_method: str = 'schureman',
+    lat: float = 30.0,
 ) -> KTideResult:
     """
     Generalised KTide harmonic estimator (sequential Kalman update).
@@ -133,7 +135,7 @@ def fit_ktide(
     t0 = float(time_dnum[0] if epoch_dnum is None else epoch_dnum)
     t_rel = time_dnum - t0   # days from the calendar epoch of G_k
 
-    f_nc, u_nc, N_deg = compute_nodal(const_names, time_dnum)
+    f_nc, u_nc, N_deg = compute_nodal(const_names, time_dnum, method=nodal_method, lat=lat)
     theta = 2.0 * np.pi * np.outer(t_rel, speed_cpd) + u_nc  # (nt, nf)
 
     nodal_mode = nodal_mode.lower()
@@ -290,7 +292,7 @@ def _compute_ellipse_params(u_amp, u_phase_deg, v_amp, v_phase_deg):
         # orientation and phase
         theta_p = np.angle(wp)
         theta_m = np.angle(wm)
-        inclination[j] = np.mod(np.degrees((theta_m - theta_p) / 2.0), 360.0)
+        inclination[j] = np.mod(np.degrees((theta_p - theta_m) / 2.0), 360.0)
         phase[j] = np.mod(np.degrees(-(theta_m + theta_p) / 2.0), 360.0)
 
     return semi_major, semi_minor, inclination, phase

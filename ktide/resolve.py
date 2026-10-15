@@ -11,7 +11,13 @@ for every constituent, at any time (terminal state or a checkpoint):
    divided by the variance it would have if its basis column were orthogonal to
    all others with the same samples, 1 / (1/P0 + sum G^2 / R). It is near 1 for a
    separated name and grows without bound for a name that the samples cannot tell
-   from its partner. It accounts for gaps and irregular times.
+   from its partner. It accounts for gaps and irregular times. A column that the
+   samples barely see (sum G^2 below 1e-3 of the median over columns) is given an
+   infinite inflation; e.g. at 3-hourly sampling the sine column of S4 (4 cpd, the
+   Nyquist frequency) vanishes at every sample.
+3. Aliases: for a regular interval dt, the partner search also includes the apparent
+   frequencies +-f_j + k/dt. The partner is then marked with '*'; e.g. at 3-hourly
+   sampling 2SM6 (5.93 cpd) lands on 2SM2 (2.07 cpd), and no record length separates them.
 
 Status (thresholds on the larger inflation of the cosine and sine coefficients):
     resolved    inflation <= 2
@@ -29,16 +35,41 @@ import numpy as np
 
 VIF_OK = 2.0
 VIF_BAD = 10.0
+NOINFO = 1e-3
+
+
+def _nearest(f, i, dt_days):
+    """Closest partner (index, frequency gap, alias flag); aliases need a regular dt_days."""
+    d = np.abs(f - f[i])
+    d[i] = np.inf
+    j = int(np.argmin(d))
+    best, alias = d[j], False
+    if dt_days:
+        fs = 1.0 / dt_days
+        for sgn in (1.0, -1.0):
+            x = f[i] - sgn * f
+            r = np.abs(x - np.round(x / fs) * fs)
+            if sgn > 0:
+                r[i] = np.inf
+                r[np.round(x / fs) == 0] = np.inf     # k = 0 is the Rayleigh partner
+            elif f[i] == 0.0:
+                r[i] = np.inf
+            k = int(np.argmin(r))
+            if r[k] < best:
+                j, best, alias = k, r[k], True
+    return j, best, alias
 
 
 def resolvability(result=None, *, names: Optional[Sequence[str]] = None, speed_cpd=None,
                   P=None, gtg_diag=None, R=None, P0=None, t_first=None, t_last=None,
-                  vif_ok: float = VIF_OK, vif_bad: float = VIF_BAD, warn: bool = True):
+                  vif_ok: float = VIF_OK, vif_bad: float = VIF_BAD, warn: bool = True,
+                  dt_days: Optional[float] = None):
     """Per-constituent resolvability of a KTide state.
 
     Pass a ``KTideResult`` (from ``fit_ktide``) or the pieces of a shared-P state.
     Returns a list of dicts: name, speed_cpd, T_days, partner, T_R_days, T_over_TR,
     inflation, status. Emits a warning naming unresolved and marginal constituents.
+    dt_days: regular sampling interval in days; enables the alias partner search.
     """
     if result is not None:
         names = result.names
@@ -54,16 +85,17 @@ def resolvability(result=None, *, names: Optional[Sequence[str]] = None, speed_c
     T = float(t_last - t_first) if np.isfinite(t_first) and np.isfinite(t_last) else 0.0
     iso = 1.0 / (1.0 / P0 + g / R)                # variance of an orthogonal column
     infl = np.diag(P) / iso
+    infl[g < NOINFO * np.median(g)] = np.inf      # column not seen by the samples
+    infl[1::2][f == 0.0] = 1.0                    # Z0 sine column is zero by definition
     out = []
     for i, n in enumerate(names):
-        d = np.abs(f - f[i])
-        d[i] = np.inf
-        j = int(np.argmin(d))
-        TR = 1.0 / d[j] if d[j] > 0 else np.inf
+        j, dj, alias = _nearest(f, i, dt_days)
+        TR = 1.0 / dj if dj > 1e-12 else np.inf
         vif = float(max(infl[2 * i], infl[2 * i + 1]))
         status = "resolved" if vif <= vif_ok else ("marginal" if vif <= vif_bad else "unresolved")
-        out.append({"name": n, "speed_cpd": float(f[i]), "T_days": T, "partner": names[j],
-                    "T_R_days": float(TR), "T_over_TR": T / TR if np.isfinite(TR) else np.inf,
+        out.append({"name": n, "speed_cpd": float(f[i]), "T_days": T,
+                    "partner": names[j] + ("*" if alias else ""),
+                    "T_R_days": float(TR), "T_over_TR": T / TR,
                     "inflation": vif, "status": status})
     if warn:
         bad = [r["name"] for r in out if r["status"] == "unresolved"]

@@ -63,8 +63,12 @@ def _lunar_node_deg(time_dnum: np.ndarray) -> np.ndarray:
     return N % 360.0
 
 
-def compute_nodal(const_names: list, time_dnum: np.ndarray):
+def compute_nodal(const_names: list, time_dnum: np.ndarray, method: str = "schureman", lat: float = 30.0):
     """
+    method : 'schureman' (the original KTide table; names outside it get f=1, u=0) or
+             'foreman' (satellite corrections of Foreman 1977 for all 146 names of ktide.foreman;
+             lat sets the latitude-dependent satellites).
+
     Compute nodal amplitude factors (f) and phase offsets (u) for each
     constituent at each time step.
 
@@ -87,6 +91,11 @@ def compute_nodal(const_names: list, time_dnum: np.ndarray):
     time_dnum = np.asarray(time_dnum, dtype=float).ravel()
     nt = len(time_dnum)
     nf = len(const_names)
+
+    if str(method).lower() == "foreman":
+        from .foreman import fuv
+        f_nc, u_nc = fuv(const_names, time_dnum, lat=lat)
+        return f_nc, u_nc, _lunar_node_deg(time_dnum)
 
     N_deg = _lunar_node_deg(time_dnum)
     N_rad = np.deg2rad(N_deg)
