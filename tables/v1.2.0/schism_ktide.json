@@ -1,0 +1,39 @@
+{
+  "H0_m": 0.01,
+  "n_nodes": 3910,
+  "n_steps": 8760,
+  "t0": "2021-01-01 00:59:59.999997",
+  "n_always_wet": 2302,
+  "n_intertidal": 1595,
+  "n_never_wet": 13,
+  "n_distinct_masks": 1503,
+  "sec_exact_shared_group": 14.720411539077759,
+  "sec_exact_pernode": 118.5957612991333,
+  "sec_majority_all": 32.1505241394043,
+  "float32_grid_alwayswet_K1_maxabs_dA_cm": 0.032073805020665924,
+  "max_abs_dA_exact_vs_batch_cm": 5648.318890923821,
+  "zone_A": {
+    "n": 2504,
+    "M2_dA_majority_minus_exact_rms_cm": 24.11368036319567,
+    "M2_dA_max_abs_cm": 497.71066580479027,
+    "M2_dg_rms_deg": 2.8247269374439696
+  },
+  "zone_B": {
+    "n": 726,
+    "M2_dA_majority_minus_exact_rms_cm": 4.364618479390036e+40,
+    "M2_dA_max_abs_cm": 1.1760133076731176e+42,
+    "M2_dg_rms_deg": 110.37652732593772
+  },
+  "zone_C": {
+    "n": 431,
+    "M2_dA_majority_minus_exact_rms_cm": 3.6599431926625427e+42,
+    "M2_dA_max_abs_cm": 7.358730420772791e+43,
+    "M2_dg_rms_deg": 111.78545714756719
+  },
+  "zone_D": {
+    "n": 236,
+    "M2_dA_majority_minus_exact_rms_cm": 5.724013414611523e+34,
+    "M2_dA_max_abs_cm": 7.498811828119272e+35,
+    "M2_dg_rms_deg": 107.12291758010555
+  }
+}

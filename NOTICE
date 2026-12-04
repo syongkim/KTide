@@ -1,7 +1,7 @@
 This archive is a Python implementation of sequential recursive least squares
 with vanishing process noise \(Q=0\), recorded in:
 
-  Kim, S. Y., and D.-S. Byun, KTide: Sequential Recursive Least-Squares
+  Kim, S. Y., and D.-S. Byun, K-Tide: Recursive Least-Squares
   Harmonic Analysis of Large-Volume Spatial Time Series, J. Atmos. Oceanic
   Technol., in prep.
 
